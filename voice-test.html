@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamVibe - Voice Test</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .voice-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            color: #333;
+        }
+        .voice-animation {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+        }
+        .voice-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+        .voice-wave {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid #667eea;
+            opacity: 0;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+        .voice-record-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-family: 'Arial', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+        .voice-record-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .voice-record-btn.recording {
+            background: #e74c3c;
+            animation: pulse-red 1s infinite;
+        }
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .voice-transcript {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            min-height: 60px;
+            color: #333;
+            font-style: italic;
+            border: 2px dashed #ddd;
+        }
+        .voice-actions {
+            display: none;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .voice-action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-family: 'Arial', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .voice-action-btn:not(.secondary) {
+            background: #667eea;
+            color: white;
+        }
+        .voice-action-btn.secondary {
+            background: #ddd;
+            color: #333;
+        }
+        .status {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .warning { background: #fff3cd; color: #856404; }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .test-button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Arial', sans-serif;
+        }
+        .test-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="test-section">
+        <h1>🎤 Voice Recognition Test</h1>
+        <div id="browser-status" class="status info">กำลังตรวจสอบเบราว์เซอร์...</div>
+        
+        <button class="test-button" onclick="testBrowserSupport()">ตรวจสอบการรองรับ</button>
+        <button class="test-button" onclick="testMicrophonePermission()">ทดสอบ Microphone Permission</button>
+        <button class="test-button" onclick="testVoiceRecognition()">ทดสอบ Voice Recognition</button>
+    </div>
+
+    <div class="voice-container">
+        <div class="voice-animation">
+            <div class="voice-circle">🎤</div>
+            <div class="voice-wave"></div>
+        </div>
+        <h3>🎤 เล่าฝันด้วยเสียง</h3>
+        <p id="voice-status">กดปุ่มแล้วเล่าฝันของคุณ</p>
+        <button id="voice-btn" class="voice-record-btn" onclick="toggleVoiceRecording()">
+            <i class="fas fa-microphone"></i>
+            เริ่มบันทึกเสียง
+        </button>
+        <div class="voice-transcript" id="voice-transcript">
+            ข้อความที่บันทึกได้จะแสดงที่นี่...
+        </div>
+        <div class="voice-actions" id="voice-actions">
+            <button class="voice-action-btn" onclick="useVoiceTranscript()">ใช้ข้อความนี้</button>
+            <button class="voice-action-btn secondary" onclick="clearVoiceTranscript()">บันทึกใหม่</button>
+        </div>
+        
+        <div id="voice-status-display" class="status info">พร้อมทดสอบ...</div>
+    </div>
+
+    <!-- Hidden textarea for testing -->
+    <textarea id="dream-text" style="display: none;"></textarea>
+
+    <script>
+        // Voice Recognition Variables
+        let recognition = null;
+        let isRecording = false;
+
+        function updateStatus(message, type) {
+            const status = document.getElementById('voice-status-display');
+            status.textContent = message;
+            status.className = 'status ' + type;
+        }
+
+        function updateBrowserStatus(message, type) {
+            const status = document.getElementById('browser-status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+        }
+
+        function testBrowserSupport() {
+            updateBrowserStatus('กำลังตรวจสอบ...', 'info');
+            
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                updateBrowserStatus('✅ เบราว์เซอร์รองรับ Speech Recognition', 'success');
+                return true;
+            } else {
+                updateBrowserStatus('❌ เบราว์เซอร์ไม่รองรับ Speech Recognition', 'error');
+                return false;
+            }
+        }
+
+        function testMicrophonePermission() {
+            updateStatus('กำลังขอ Microphone Permission...', 'info');
+            
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(() => {
+                        updateStatus('✅ Microphone Permission ได้รับอนุญาต', 'success');
+                    })
+                    .catch((error) => {
+                        updateStatus('❌ Microphone Permission ถูกปฏิเสธ: ' + error.message, 'error');
+                    });
+            } else {
+                updateStatus('❌ เบราว์เซอร์ไม่รองรับ getUserMedia', 'error');
+            }
+        }
+
+        function testVoiceRecognition() {
+            updateStatus('กำลังทดสอบ Voice Recognition...', 'info');
+            
+            if (!testBrowserSupport()) {
+                return;
+            }
+            
+            try {
+                initializeVoiceRecognition();
+                updateStatus('✅ Voice Recognition พร้อมใช้งาน', 'success');
+            } catch (error) {
+                updateStatus('❌ Voice Recognition ผิดพลาด: ' + error.message, 'error');
+            }
+        }
+
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'th-TH';
+                
+                recognition.onresult = function(event) {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    document.getElementById('voice-transcript').textContent = transcript;
+                    
+                    if (transcript.trim()) {
+                        document.getElementById('voice-actions').style.display = 'flex';
+                    }
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    updateStatus('❌ Speech Recognition Error: ' + event.error, 'error');
+                    stopVoiceRecording();
+                };
+                
+                recognition.onend = function() {
+                    stopVoiceRecording();
+                };
+                
+                console.log('Voice recognition initialized');
+                return true;
+            }
+            return false;
+        }
+
+        function startVoiceRecording() {
+            if (!recognition) {
+                if (!initializeVoiceRecognition()) {
+                    updateStatus('❌ ไม่สามารถเริ่ม Voice Recognition ได้', 'error');
+                    return;
+                }
+            }
+            
+            // Request microphone permission first
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(() => {
+                        console.log('Microphone permission granted');
+                        startRecording();
+                    })
+                    .catch((error) => {
+                        console.error('Microphone permission denied:', error);
+                        updateStatus('❌ กรุณาอนุญาตการใช้ไมโครโฟน', 'error');
+                    });
+            } else {
+                startRecording();
+            }
+        }
+
+        function startRecording() {
+            try {
+                isRecording = true;
+                const voiceBtn = document.getElementById('voice-btn');
+                const voiceStatus = document.getElementById('voice-status');
+                const voiceTranscript = document.getElementById('voice-transcript');
+                
+                voiceBtn.classList.add('recording');
+                voiceBtn.innerHTML = '🛑 หยุดบันทึก';
+                voiceStatus.textContent = 'กำลังฟัง... พูดได้เลย';
+                voiceTranscript.textContent = '';
+                
+                recognition.start();
+                console.log('Voice recording started');
+                updateStatus('✅ เริ่มบันทึกเสียงแล้ว กรุณาพูด', 'success');
+                
+            } catch (error) {
+                console.error('Error starting voice recording:', error);
+                updateStatus('❌ ไม่สามารถเริ่มบันทึกเสียงได้: ' + error.message, 'error');
+                stopVoiceRecording();
+            }
+        }
+
+        function stopVoiceRecording() {
+            if (!isRecording) return;
+            
+            isRecording = false;
+            const voiceBtn = document.getElementById('voice-btn');
+            const voiceStatus = document.getElementById('voice-status');
+            
+            voiceBtn.classList.remove('recording');
+            voiceBtn.innerHTML = '🎤 เริ่มบันทึกเสียง';
+            voiceStatus.textContent = 'บันทึกเสร็จแล้ว';
+            
+            if (recognition) {
+                recognition.stop();
+            }
+            
+            console.log('Voice recording stopped');
+            updateStatus('✅ หยุดบันทึกเสียงแล้ว', 'success');
+        }
+
+        function toggleVoiceRecording() {
+            console.log('Toggle voice recording, currently recording:', isRecording);
+            if (isRecording) {
+                stopVoiceRecording();
+            } else {
+                startVoiceRecording();
+            }
+        }
+
+        function useVoiceTranscript() {
+            const transcript = document.getElementById('voice-transcript').textContent;
+            updateStatus('✅ ใช้ข้อความ: "' + transcript.substring(0, 50) + '..."', 'success');
+        }
+
+        function clearVoiceTranscript() {
+            document.getElementById('voice-transcript').textContent = 'ข้อความที่บันทึกได้จะแสดงที่นี่...';
+            document.getElementById('voice-actions').style.display = 'none';
+            document.getElementById('voice-status').textContent = 'กดปุ่มแล้วเล่าฝันของคุณ';
+            updateStatus('✅ ล้างข้อความแล้ว', 'success');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Voice test page loaded');
+            
+            // Auto-check browser support
+            setTimeout(() => {
+                testBrowserSupport();
+            }, 1000);
+            
+            updateStatus('✅ หน้าเว็บโหลดเสร็จ พร้อมทดสอบ Voice', 'success');
+        });
+    </script>
+</body>
+</html>

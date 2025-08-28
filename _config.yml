@@ -1,0 +1,25 @@
+# GitHub Pages configuration
+title: "DreamVibe - ทำนายฝันที่เจ๋งที่สุดในไทย"
+description: "เว็บไซต์ทำนายฝันแบบ Gen Z ที่ใช้ AI และมีฟีเจอร์ครบครัน"
+url: "https://[username].github.io"
+baseurl: "/dreamvibe-website"
+
+# Build settings
+markdown: kramdown
+highlighter: rouge
+theme: minima
+
+# Exclude files from processing
+exclude:
+  - README.md
+  - LICENSE
+  - .gitignore
+
+# Include files
+include:
+  - _headers
+
+# Plugins
+plugins:
+  - jekyll-sitemap
+  - jekyll-feed

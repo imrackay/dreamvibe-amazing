@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamVibe - Chatbot Test</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .chat-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .chatbot-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .chatbot-header h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .bot-message, .user-message {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .user-message {
+            flex-direction: row-reverse;
+        }
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            background: #667eea;
+            color: white;
+        }
+        .user-message .message-avatar {
+            background: #764ba2;
+        }
+        .message-content {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 15px;
+            max-width: 70%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .user-message .message-content {
+            background: #667eea;
+            color: white;
+        }
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+        #chat-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-family: 'Arial', sans-serif;
+            outline: none;
+            font-size: 16px;
+        }
+        #chat-input:focus {
+            border-color: #667eea;
+        }
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+            font-size: 16px;
+        }
+        .send-btn:hover {
+            background: #5a6fd8;
+        }
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chatbot-header">
+            <h3>🤖 Dream Coach AI - Test</h3>
+            <p>ทดสอบการแชทกับ AI</p>
+        </div>
+        
+        <div id="status" class="status info">พร้อมแชท...</div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <div class="bot-message">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    สวัสดี! ฉันคือ Dream Coach AI พร้อมตอบคำถามเกี่ยวกับฝันของคุณ มีอะไรอยากถามไหม?
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input-container">
+            <input type="text" id="chat-input" placeholder="พิมพ์คำถามของคุณ..." maxlength="200">
+            <button id="send-chat" class="send-btn">
+                ➤
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function updateStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+        }
+
+        function sendChatMessage() {
+            const chatInput = document.getElementById('chat-input');
+            if (!chatInput) {
+                updateStatus('❌ Chat input not found', 'error');
+                return;
+            }
+            
+            const message = chatInput.value.trim();
+            if (!message) {
+                updateStatus('⚠️ กรุณาพิมพ์ข้อความ', 'error');
+                return;
+            }
+            
+            console.log('Sending message:', message);
+            updateStatus('✅ กำลังส่งข้อความ...', 'info');
+            
+            addChatMessage(message, 'user');
+            chatInput.value = '';
+            
+            // Simulate AI response
+            setTimeout(() => {
+                const response = generateChatbotResponse(message);
+                addChatMessage(response, 'bot');
+                updateStatus('✅ ได้รับการตอบกลับแล้ว', 'success');
+            }, 1000 + Math.random() * 2000);
+        }
+
+        function addChatMessage(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            if (!chatMessages) {
+                updateStatus('❌ Chat messages container not found', 'error');
+                return;
+            }
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `${sender}-message`;
+            
+            const avatar = sender === 'bot' ? '🤖' : '👤';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">${message}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function generateChatbotResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            
+            const responses = {
+                greetings: [
+                    "สวัสดี! มีฝันอะไรอยากถามไหม?",
+                    "หวัดดี! พร้อมช่วยตีความฝันแล้ว",
+                    "สวัสดีครับ! เล่าฝันมาให้ฟังสิ"
+                ],
+                dreamQuestions: [
+                    "ฝันนี้น่าสนใจมาก! คุณรู้สึกยังไงในฝัน?",
+                    "เล่าให้ฟังหน่อยว่าในฝันมีอะไรเกิดขึ้นบ้าง",
+                    "ฝันแบบนี้มักจะมีความหมายลึกๆ นะ"
+                ],
+                advice: [
+                    "ลองสังเกตรูปแบบฝันของคุณดูนะ อาจจะมีข้อความที่จิตใต้สำนึกส่งมา",
+                    "การจดบันทึกฝันจะช่วยให้เข้าใจตัวเองมากขึ้น",
+                    "ฝันเป็นการสะท้อนความรู้สึกและประสบการณ์ในชีวิตจริง"
+                ]
+            };
+            
+            if (message.includes('สวัสดี') || message.includes('หวัดดี') || message.includes('ดี')) {
+                return responses.greetings[Math.floor(Math.random() * responses.greetings.length)];
+            }
+            
+            if (message.includes('ฝัน') || message.includes('ทำนาย')) {
+                return responses.dreamQuestions[Math.floor(Math.random() * responses.dreamQuestions.length)];
+            }
+            
+            if (message.includes('ช่วย') || message.includes('แนะนำ')) {
+                return responses.advice[Math.floor(Math.random() * responses.advice.length)];
+            }
+            
+            // Default responses
+            const defaultResponses = [
+                "น่าสนใจมาก! เล่าให้ฟังเพิ่มเติมหน่อย",
+                "ฉันเข้าใจแล้ว มีอะไรอยากถามเพิ่มเติมไหม?",
+                "เรื่องนี้เกี่ยวข้องกับจิตใต้สำนึกของคุณนะ",
+                "ลองสังเกตรูปแบบในฝันของคุณดูสิ",
+                "ฝันนี้อาจจะสื่อถึงความรู้สึกลึกๆ ของคุณ",
+                "มีอะไรในชีวิตจริงที่เกี่ยวข้องกับฝันนี้ไหม?"
+            ];
+            
+            return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Chatbot test page loaded');
+            
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-chat');
+            
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendChatMessage();
+                    }
+                });
+                updateStatus('✅ Enter key listener added', 'success');
+            } else {
+                updateStatus('❌ Chat input not found', 'error');
+            }
+            
+            if (sendBtn) {
+                sendBtn.addEventListener('click', sendChatMessage);
+                updateStatus('✅ Send button listener added', 'success');
+            } else {
+                updateStatus('❌ Send button not found', 'error');
+            }
+            
+            updateStatus('✅ Chatbot พร้อมใช้งาน! ลองพิมพ์ข้อความดู', 'success');
+        });
+    </script>
+</body>
+</html>

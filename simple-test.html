@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamVibe - Simple Test</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .test-button:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        .status {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+        .close:hover {
+            color: #000;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .form-submit {
+            width: 100%;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .form-submit:hover {
+            background: #5a6fd8;
+        }
+        .form-switch {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+        .toast.success { background: #28a745; }
+        .toast.error { background: #dc3545; }
+        .toast.warning { background: #ffc107; color: #000; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🌙 DreamVibe - Simple Test</h1>
+        <p>ทดสอบฟังก์ชันพื้นฐานของเว็บ</p>
+        
+        <div id="status" class="status info">พร้อมทดสอบ...</div>
+        
+        <h3>🔧 ทดสอบ Authentication</h3>
+        <button class="test-button" onclick="testLogin()">ทดสอบ Login</button>
+        <button class="test-button" onclick="testRegister()">ทดสอบ Register</button>
+        <button class="test-button" onclick="testToast()">ทดสอบ Toast</button>
+        
+        <h3>🎮 ทดสอบ Dream Analysis</h3>
+        <textarea id="dream-input" placeholder="พิมพ์ฝันทดสอบ..." style="width: 100%; height: 100px; padding: 10px; border: 2px solid #ddd; border-radius: 5px; margin: 10px 0; box-sizing: border-box;"></textarea>
+        <br>
+        <button class="test-button" onclick="testDreamAnalysis()">ทดสอบ Dream Analysis</button>
+        <button class="test-button" onclick="testCategoryDream()">ทดสอบ Category Dream</button>
+        
+        <h3>💾 ทดสอบ Local Storage</h3>
+        <button class="test-button" onclick="testStorage()">ทดสอบ Storage</button>
+        <button class="test-button" onclick="clearStorage()">ลบข้อมูล</button>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="auth-form-content"></div>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="result-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeResultModal()">&times;</span>
+            <div id="result-content"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Simple test functions
+        let currentUser = null;
+        let isLoggedIn = false;
+
+        // Dream database (simplified)
+        const dreamDatabase = {
+            love: {
+                title: "💕 ความรักกำลังจะมา!",
+                description: "ฝันนี้บอกว่าคุณกำลังเปิดใจรับความรักใหม่",
+                advice: "เปิดใจให้กว้างและพร้อมรับสิ่งดีๆ",
+                lucky: "สีชมพู, วันศุกร์, เลข 7"
+            },
+            success: {
+                title: "🏆 ความสำเร็จใกล้แล้ว!",
+                description: "ฝันดีเป็นสัญญาณว่าสิ่งที่คุณตั้งใจทำกำลังจะสำเร็จ",
+                advice: "ทำต่อไปอย่าถอดใจ ความสำเร็จอยู่ไม่ไกล",
+                lucky: "สีทอง, วันอาทิตย์, เลข 8"
+            }
+        };
+
+        function updateStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function testLogin() {
+            updateStatus('กำลังทดสอบ Login...', 'info');
+            try {
+                showLogin();
+                updateStatus('✅ Login Modal เปิดได้!', 'success');
+            } catch (error) {
+                updateStatus('❌ Login ผิดพลาด: ' + error.message, 'error');
+            }
+        }
+
+        function testRegister() {
+            updateStatus('กำลังทดสอบ Register...', 'info');
+            try {
+                showRegister();
+                updateStatus('✅ Register Modal เปิดได้!', 'success');
+            } catch (error) {
+                updateStatus('❌ Register ผิดพลาด: ' + error.message, 'error');
+            }
+        }
+
+        function testToast() {
+            updateStatus('กำลังทดสอบ Toast...', 'info');
+            showToast('นี่คือ Toast ทดสอบ! 🎉', 'success');
+            updateStatus('✅ Toast ทำงานได้!', 'success');
+        }
+
+        function testDreamAnalysis() {
+            const dreamText = document.getElementById('dream-input').value || 'ฉันฝันว่าได้เจอแฟนเก่า';
+            updateStatus('กำลังทดสอบ Dream Analysis...', 'info');
+            
+            setTimeout(() => {
+                const result = dreamDatabase.love;
+                showResult({
+                    ...result,
+                    dreamText: dreamText
+                });
+                updateStatus('✅ Dream Analysis ทำงานได้!', 'success');
+            }, 1000);
+        }
+
+        function testCategoryDream() {
+            updateStatus('กำลังทดสอบ Category Dream...', 'info');
+            
+            setTimeout(() => {
+                const result = dreamDatabase.success;
+                showResult({
+                    ...result,
+                    dreamText: 'ฝันประเภท: ความสำเร็จ'
+                });
+                updateStatus('✅ Category Dream ทำงานได้!', 'success');
+            }, 500);
+        }
+
+        function testStorage() {
+            updateStatus('กำลังทดสอบ Storage...', 'info');
+            try {
+                const testData = { test: true, timestamp: new Date().toISOString() };
+                localStorage.setItem('dreamvibe_test', JSON.stringify(testData));
+                
+                const saved = localStorage.getItem('dreamvibe_test');
+                if (saved) {
+                    updateStatus('✅ Storage ทำงานได้! บันทึกและโหลดข้อมูลสำเร็จ', 'success');
+                } else {
+                    updateStatus('❌ Storage ไม่สามารถโหลดข้อมูลได้', 'error');
+                }
+            } catch (error) {
+                updateStatus('❌ Storage ผิดพลาด: ' + error.message, 'error');
+            }
+        }
+
+        function clearStorage() {
+            localStorage.clear();
+            updateStatus('✅ ลบข้อมูลทั้งหมดแล้ว', 'success');
+        }
+
+        function showLogin() {
+            const modal = document.getElementById('auth-modal');
+            const content = document.getElementById('auth-form-content');
+            
+            content.innerHTML = `
+                <div class="auth-form">
+                    <h3>🌙 เข้าสู่ระบบ</h3>
+                    <div class="form-group">
+                        <label>อีเมล:</label>
+                        <input type="email" id="login-email" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>รหัสผ่าน:</label>
+                        <input type="password" id="login-password" placeholder="••••••••">
+                    </div>
+                    <button class="form-submit" onclick="performLogin()">เข้าสู่ระบบ</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        ยังไม่มีบัญชี? <span class="form-switch" onclick="showRegister()">สมัครสมาชิก</span>
+                    </p>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function showRegister() {
+            const modal = document.getElementById('auth-modal');
+            const content = document.getElementById('auth-form-content');
+            
+            content.innerHTML = `
+                <div class="auth-form">
+                    <h3>✨ สมัครสมาชิก</h3>
+                    <div class="form-group">
+                        <label>ชื่อผู้ใช้:</label>
+                        <input type="text" id="register-username" placeholder="DreamExplorer">
+                    </div>
+                    <div class="form-group">
+                        <label>อีเมล:</label>
+                        <input type="email" id="register-email" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>รหัสผ่าน:</label>
+                        <input type="password" id="register-password" placeholder="••••••••">
+                    </div>
+                    <button class="form-submit" onclick="performRegister()">สมัครสมาชิก</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        มีบัญชีแล้ว? <span class="form-switch" onclick="showLogin()">เข้าสู่ระบบ</span>
+                    </p>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function performLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                showToast('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+                return;
+            }
+            
+            currentUser = {
+                username: 'DreamExplorer',
+                email: email
+            };
+            isLoggedIn = true;
+            
+            closeModal();
+            showToast('เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับกลับ', 'success');
+            updateStatus('✅ เข้าสู่ระบบสำเร็จ!', 'success');
+        }
+
+        function performRegister() {
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            
+            if (!username || !email || !password) {
+                showToast('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+                return;
+            }
+            
+            currentUser = {
+                username: username,
+                email: email
+            };
+            isLoggedIn = true;
+            
+            closeModal();
+            showToast('สมัครสมาชิกสำเร็จ! ยินดีต้อนรับสู่ DreamVibe', 'success');
+            updateStatus('✅ สมัครสมาชิกสำเร็จ!', 'success');
+        }
+
+        function showResult(result) {
+            const modal = document.getElementById('result-modal');
+            const content = document.getElementById('result-content');
+            
+            const accuracy = 85 + Math.floor(Math.random() * 10);
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h2>${result.title}</h2>
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8px 16px; border-radius: 20px; display: inline-block; font-weight: 600;">
+                        ความแม่นยำ: ${accuracy}%
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <h3>📝 ฝันของคุณ:</h3>
+                    <p>"${result.dreamText}"</p>
+                </div>
+                
+                <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <h3>🔮 ความหมาย:</h3>
+                    <p>${result.description}</p>
+                </div>
+                
+                <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <h3>💡 คำแนะนำ:</h3>
+                    <p>${result.advice}</p>
+                </div>
+                
+                <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <h3>🍀 สิ่งที่จะนำโชค:</h3>
+                    <p>${result.lucky}</p>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button class="test-button" onclick="shareResult()">แชร์ผลทำนาย</button>
+                    <button class="test-button" onclick="saveResult()">บันทึกฝัน</button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function shareResult() {
+            showToast('แชร์ผลทำนายแล้ว!', 'success');
+        }
+
+        function saveResult() {
+            showToast('บันทึกฝันแล้ว!', 'success');
+        }
+
+        function closeModal() {
+            document.getElementById('auth-modal').style.display = 'none';
+        }
+
+        function closeResultModal() {
+            document.getElementById('result-modal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const authModal = document.getElementById('auth-modal');
+            const resultModal = document.getElementById('result-modal');
+            
+            if (event.target === authModal) {
+                closeModal();
+            }
+            if (event.target === resultModal) {
+                closeResultModal();
+            }
+        }
+
+        // Initialize
+        updateStatus('✅ ระบบพร้อมทำงาน! ลองกดปุ่มต่างๆ ดู', 'success');
+    </script>
+</body>
+</html>

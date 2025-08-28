@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamVibe - ทำนายฝันที่เจ๋งที่สุดในไทย ✨</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#764ba2">
+    <meta name="description" content="เว็บไซต์ทำนายฝันแบบ Gen Z ที่ใช้ AI และมีฟีเจอร์ครบครัน">
+    <meta property="og:title" content="DreamVibe - ทำนายฝันที่เจ๋งที่สุดในไทย">
+    <meta property="og:description" content="เว็บไซต์ทำนายฝันแบบ Gen Z ที่ใช้ AI และมีฟีเจอร์ครบครัน">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Hero Section -->
+        <header class="hero">
+            <div class="stars"></div>
+            <div class="hero-content">
+                <h1 class="logo">🌙 DreamVibe</h1>
+                <p class="tagline">ทำนายฝันแบบ Gen Z • AI-Powered • เจาะลึกจิตใต้สำนึก</p>
+                <div class="hero-stats">
+                    <span class="stat">🔥 <span id="users-count">127,439</span> คนใช้แล้ว</span>
+                    <span class="stat">⭐ 4.9/5 เรทติ้ง</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dream Input -->
+        <section class="dream-input-section">
+            <div class="input-container">
+                <h2>เล่าฝันของคุณมา เราจะเปิดเผยความหมายลึกๆ ให้ฟัง</h2>
+                <div class="dream-input-box">
+                    <textarea id="dream-text" placeholder="เมื่อคืนฉันฝันว่า... (เล่าให้ละเอียดเท่าที่จำได้นะ)"
+                        maxlength="1000"></textarea>
+                    <div class="input-footer">
+                        <div class="input-tools">
+                            <button class="tool-btn" id="voice-input-btn" title="บันทึกเสียง">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <span class="char-count">0/1000</span>
+                        </div>
+                        <button id="analyze-btn" class="analyze-btn">
+                            <i class="fas fa-magic"></i> วิเคราะห์ฝันเลย!
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Dream Categories -->
+        <section class="quick-categories">
+            <h3>หรือเลือกประเภทฝันที่ฝันบ่อยๆ</h3>
+            <div class="category-grid">
+                <div class="category-card" data-category="love">
+                    <div class="category-icon">💕</div>
+                    <h4>ฝันเรื่องรัก</h4>
+                    <p>แฟน, คนที่แอบชอบ, จูบ</p>
+                </div>
+                <div class="category-card" data-category="nightmare">
+                    <div class="category-icon">👻</div>
+                    <h4>ฝันร้าย</h4>
+                    <p>ผี, ถูกไล่, ตกจากที่สูง</p>
+                </div>
+                <div class="category-card" data-category="success">
+                    <div class="category-icon">🏆</div>
+                    <h4>ฝันดี</h4>
+                    <p>สอบผ่าน, ได้เงิน, มีชื่อเสียง</p>
+                </div>
+                <div class="category-card" data-category="weird">
+                    <div class="category-icon">🤪</div>
+                    <h4>ฝันแปลกๆ</h4>
+                    <p>บิน, เป็นสัตว์, เวทมนตร์</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trending Dreams -->
+        <section class="trending-section">
+            <h3>🔥 ฝันที่กำลังเทรนด์</h3>
+            <div class="trending-dreams">
+                <div class="trending-item">
+                    <span class="trend-rank">#1</span>
+                    <span class="trend-text">ฝันว่าได้เจอไอดอล</span>
+                    <span class="trend-count">2.3k คน</span>
+                </div>
+                <div class="trending-item">
+                    <span class="trend-rank">#2</span>
+                    <span class="trend-text">ฝันว่าสอบตก</span>
+                    <span class="trend-count">1.8k คน</span>
+                </div>
+                <div class="trending-item">
+                    <span class="trend-rank">#3</span>
+                    <span class="trend-text">ฝันว่าแฟนนอกใจ</span>
+                    <span class="trend-count">1.5k คน</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Profile Section -->
+        <section class="user-profile" id="user-profile" style="display: none;">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="profile-info">
+                    <h3 id="username">DreamExplorer</h3>
+                    <p class="user-level">Level 5 Dream Master ⭐</p>
+                    <div class="user-stats">
+                        <span>🔮 <span id="dreams-analyzed">23</span> ฝัน</span>
+                        <span>🏆 <span id="user-points">1,250</span> แต้ม</span>
+                        <span>📅 สมาชิกมา <span id="member-days">45</span> วัน</span>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">ออกจากระบบ</button>
+            </div>
+        </section>
+
+        <!-- Login/Register Section -->
+        <section class="auth-section" id="auth-section">
+            <div class="auth-container">
+                <h3>🌟 เข้าร่วม DreamVibe Community</h3>
+                <p>สมัครสมาชิกเพื่อปลดล็อคฟีเจอร์พิเศษทั้งหมด!</p>
+                <div class="auth-benefits">
+                    <div class="benefit">✨ บันทึกประวัติฝันไม่จำกัด</div>
+                    <div class="benefit">🎯 AI ทำนายแม่นยำขึ้น 40%</div>
+                    <div class="benefit">🏆 ระบบแต้มและรางวัล</div>
+                    <div class="benefit">💬 แชทกับ AI Dream Coach</div>
+                </div>
+                <div class="auth-buttons">
+                    <button class="auth-btn login-btn" onclick="showLogin()">เข้าสู่ระบบ</button>
+                    <button class="auth-btn register-btn" onclick="showRegister()">สมัครสมาชิก</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dream History Section -->
+        <section class="dream-history" id="dream-history" style="display: none;">
+            <h3>📚 ประวัติฝันของคุณ</h3>
+            <div class="history-filters">
+                <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+                <button class="filter-btn" data-filter="love">ความรัก</button>
+                <button class="filter-btn" data-filter="success">ความสำเร็จ</button>
+                <button class="filter-btn" data-filter="nightmare">ฝันร้าย</button>
+            </div>
+            <div class="history-list" id="history-list">
+                <!-- Dream history items will be populated here -->
+            </div>
+        </section>
+
+        <!-- AI Chatbot Section -->
+        <section class="ai-chatbot" id="ai-chatbot" style="display: none;">
+            <div class="chatbot-header">
+                <h3>🤖 Dream Coach AI</h3>
+                <p>ถามอะไรเกี่ยวกับฝันได้เลย!</p>
+            </div>
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="bot-message">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            สวัสดี! ฉันคือ Dream Coach AI พร้อมตอบคำถามเกี่ยวกับฝันของคุณ มีอะไรอยากถามไหม?
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" id="chat-input" placeholder="พิมพ์คำถามของคุณ..." maxlength="200">
+                    <button id="send-chat" class="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gamification Section -->
+        <section class="gamification" id="gamification" style="display: none;">
+            <h3>🎮 ภารกิจประจำวัน</h3>
+            <div class="daily-challenges">
+                <div class="challenge-card">
+                    <div class="challenge-icon">🌙</div>
+                    <div class="challenge-info">
+                        <h4>ทำนายฝัน 3 ครั้ง</h4>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 66%"></div>
+                        </div>
+                        <span class="progress-text">2/3</span>
+                    </div>
+                    <div class="challenge-reward">+50 แต้ม</div>
+                </div>
+                <div class="challenge-card">
+                    <div class="challenge-icon">📱</div>
+                    <div class="challenge-info">
+                        <h4>แชร์ผลทำนาย</h4>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 0%"></div>
+                        </div>
+                        <span class="progress-text">0/1</span>
+                    </div>
+                    <div class="challenge-reward">+30 แต้ม</div>
+                </div>
+                <div class="challenge-card completed">
+                    <div class="challenge-icon">💬</div>
+                    <div class="challenge-info">
+                        <h4>แชทกับ AI Coach</h4>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 100%"></div>
+                        </div>
+                        <span class="progress-text">✅ เสร็จแล้ว</span>
+                    </div>
+                    <div class="challenge-reward">+20 แต้ม</div>
+                </div>
+            </div>
+
+            <div class="leaderboard">
+                <h4>🏆 อันดับผู้ใช้ยอดนิยม</h4>
+                <div class="leaderboard-list">
+                    <div class="leaderboard-item">
+                        <span class="rank">1</span>
+                        <span class="username">DreamMaster99</span>
+                        <span class="points">15,420 แต้ม</span>
+                    </div>
+                    <div class="leaderboard-item">
+                        <span class="rank">2</span>
+                        <span class="username">MysticDreamer</span>
+                        <span class="points">12,890 แต้ม</span>
+                    </div>
+                    <div class="leaderboard-item current-user">
+                        <span class="rank">47</span>
+                        <span class="username">DreamExplorer (คุณ)</span>
+                        <span class="points">1,250 แต้ม</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Menu -->
+        <nav class="bottom-nav" id="bottom-nav" style="display: none;">
+            <button class="nav-item active" data-section="home">
+                <i class="fas fa-home"></i>
+                <span>หน้าหลัก</span>
+            </button>
+            <button class="nav-item" data-section="history">
+                <i class="fas fa-history"></i>
+                <span>ประวัติ</span>
+            </button>
+            <button class="nav-item" data-section="chat">
+                <i class="fas fa-comments"></i>
+                <span>AI Coach</span>
+            </button>
+            <button class="nav-item" data-section="games">
+                <i class="fas fa-trophy"></i>
+                <span>ภารกิจ</span>
+            </button>
+            <button class="nav-item" data-section="profile">
+                <i class="fas fa-user"></i>
+                <span>โปรไฟล์</span>
+            </button>
+        </nav>
+
+        <!-- Floating Action Buttons -->
+        <div class="floating-actions">
+            <button class="fab-btn" id="voice-fab" onclick="toggleVoiceInput()" title="Voice Input">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button class="fab-btn" id="settings-fab" onclick="toggleSettings()" title="Settings">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+
+        <!-- Theme Toggle & Settings -->
+        <section class="settings-panel" id="settings-panel" style="display: none;">
+            <div class="settings-header">
+                <h3>⚙️ การตั้งค่า</h3>
+                <button class="close-settings" onclick="closeSettings()">×</button>
+            </div>
+            <div class="settings-content">
+                <div class="setting-item">
+                    <label>🌙 ธีมสี</label>
+                    <div class="theme-toggle">
+                        <button class="theme-btn active" data-theme="light">☀️ สว่าง</button>
+                        <button class="theme-btn" data-theme="dark">🌙 มืด</button>
+                        <button class="theme-btn" data-theme="auto">🔄 อัตโนมัติ</button>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label>🔊 เสียงเอฟเฟค</label>
+                    <div class="sound-toggle">
+                        <input type="checkbox" id="sound-enabled" checked>
+                        <span class="slider"></span>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label>🔔 การแจ้งเตือน</label>
+                    <div class="notification-toggle">
+                        <input type="checkbox" id="notifications-enabled">
+                        <span class="slider"></span>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label>🎤 Voice Input</label>
+                    <div class="voice-toggle">
+                        <input type="checkbox" id="voice-enabled">
+                        <span class="slider"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Voice Input Section -->
+        <section class="voice-input" id="voice-input" style="display: none;">
+            <div class="voice-container">
+                <div class="voice-animation">
+                    <div class="voice-circle"></div>
+                    <div class="voice-wave"></div>
+                </div>
+                <h3>🎤 เล่าฝันด้วยเสียง</h3>
+                <p id="voice-status">กดปุ่มแล้วเล่าฝันของคุณ</p>
+                <button id="voice-btn" class="voice-record-btn">
+                    <i class="fas fa-microphone"></i>
+                    เริ่มบันทึกเสียง
+                </button>
+                <div class="voice-transcript" id="voice-transcript"></div>
+                <div class="voice-actions" style="display: none;">
+                    <button class="voice-action-btn" onclick="useVoiceTranscript()">ใช้ข้อความนี้</button>
+                    <button class="voice-action-btn secondary" onclick="clearVoiceTranscript()">บันทึกใหม่</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Sharing Enhanced -->
+        <section class="social-sharing" id="social-sharing" style="display: none;">
+            <div class="sharing-container">
+                <h3>📱 แชร์ผลทำนาย</h3>
+                <div class="sharing-preview" id="sharing-preview">
+                    <!-- Preview will be generated here -->
+                </div>
+                <div class="sharing-options">
+                    <button class="share-option" data-platform="facebook">
+                        <i class="fab fa-facebook"></i> Facebook
+                    </button>
+                    <button class="share-option" data-platform="twitter">
+                        <i class="fab fa-twitter"></i> Twitter
+                    </button>
+                    <button class="share-option" data-platform="instagram">
+                        <i class="fab fa-instagram"></i> Instagram Story
+                    </button>
+                    <button class="share-option" data-platform="tiktok">
+                        <i class="fab fa-tiktok"></i> TikTok
+                    </button>
+                    <button class="share-option" data-platform="line">
+                        <i class="fab fa-line"></i> LINE
+                    </button>
+                    <button class="share-option" data-platform="copy">
+                        <i class="fas fa-copy"></i> คัดลอกลิงก์
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="features">
+            <h3>ทำไม DreamVibe ถึงเจ๋งกว่าเว็บอื่น?</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-robot"></i>
+                    <h4>AI ทำนายแม่นยำ</h4>
+                    <p>ใช้ AI ล่าสุดวิเคราะห์ฝันแบบลึกซึ้ง</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-heart"></i>
+                    <h4>เข้าใจวัยรุ่น</h4>
+                    <p>ภาษาที่เข้าใจง่าย ไม่เก่าแก่</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-share-alt"></i>
+                    <h4>แชร์ได้ทันที</h4>
+                    <p>แชร์ผลทำนายไปโชว์เพื่อนได้เลย</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h4>ติดตามสถิติ</h4>
+                    <p>ดูว่าฝันแบบไหนที่ฝันบ่อย</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-gamepad"></i>
+                    <h4>ระบบเกมมิฟิเคชั่น</h4>
+                    <p>ทำภารกิจ รับแต้ม แลกรางวัล</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-brain"></i>
+                    <h4>AI Dream Coach</h4>
+                    <p>แชทถามคำถามเกี่ยวกับฝันได้ 24/7</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-microphone"></i>
+                    <h4>Voice Input</h4>
+                    <p>เล่าฝันด้วยเสียงแทนการพิมพ์</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-palette"></i>
+                    <h4>Dark/Light Mode</h4>
+                    <p>เปลี่ยนธีมตามความชอบ</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="result-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="result-content"></div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content auth-modal-content">
+            <span class="close" onclick="closeAuthModal()">&times;</span>
+            <div id="auth-form-content"></div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Audio Elements for Sound Effects -->
+    <audio id="success-sound" preload="auto">
+        <source
+            src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT"
+            type="audio/wav">
+    </audio>
+    <audio id="click-sound" preload="auto">
+        <source
+            src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT"
+            type="audio/wav">
+    </audio>
+
+    <script src="script-fixed.js"></script>
+</body>
+
+</html>
